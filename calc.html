@@ -848,8 +848,18 @@
             <div class="section">
                 <div class="section-title">Зарплата</div>
                 <div class="form-group">
-                    <label for="salary">Оклад за полностью отработанный месяц (нетто, после вычета налогов)</label>
+                    <label for="salary">Оклад за полностью отработанный месяц (до вычета налога)</label>
                     <input type="number" id="salary" placeholder="Например: 50000" min="0" step="1000">
+                </div>
+                <div class="form-group">
+                    <label for="taxRate">Процент налога (НДФЛ)</label>
+                    <select id="taxRate">
+                        <option value="13" selected>13%</option>
+                        <option value="15">15%</option>
+                        <option value="18">18%</option>
+                        <option value="20">20%</option>
+                        <option value="22">22%</option>
+                    </select>
                 </div>
             </div>
 
@@ -1318,12 +1328,15 @@
 
         function calculate() {
             const scheduleType = document.getElementById('scheduleType').value;
-            const salary = parseFloat(document.getElementById('salary').value);
+            const grossSalary = parseFloat(document.getElementById('salary').value);
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            // Оклад после вычета налога - используется во всех дальнейших расчётах
+            const salary = grossSalary * (1 - taxRate / 100);
             const workStartDateStr = document.getElementById('workStartDate').value;
             const calcMonth = parseInt(document.getElementById('calcMonth').value);
             const calcYear = parseInt(document.getElementById('calcYear').value);
             
-            if (!salary || salary <= 0) {
+            if (!grossSalary || grossSalary <= 0) {
                 alert('Пожалуйста, укажите оклад');
                 return;
             }
@@ -1690,6 +1703,7 @@
 
         function resetForm() {
             document.getElementById('salary').value = '';
+            document.getElementById('taxRate').value = '13';
             paydayCounter = 2;
             bonusCounter = 0;
             renderPaydays();
@@ -1977,6 +1991,7 @@
             const settings = {
                 scheduleType: document.getElementById('scheduleType').value,
                 salary: document.getElementById('salary').value,
+                taxRate: document.getElementById('taxRate').value,
                 workStartDate: document.getElementById('workStartDate').value,
                 calcMonth: document.getElementById('calcMonth').value,
                 calcYear: document.getElementById('calcYear').value,
@@ -2029,6 +2044,7 @@
                 const settings = data.settings;
                 document.getElementById('scheduleType').value = settings.scheduleType || '5_2';
                 document.getElementById('salary').value = settings.salary || '';
+            document.getElementById('taxRate').value = settings.taxRate || '13';
                 document.getElementById('workStartDate').value = settings.workStartDate || '';
                 document.getElementById('calcMonth').value = settings.calcMonth || new Date().getMonth() + 1;
                 document.getElementById('calcYear').value = settings.calcYear || new Date().getFullYear();
@@ -2063,6 +2079,7 @@
                 const settings = {
                     scheduleType: document.getElementById('scheduleType').value,
                     salary: document.getElementById('salary').value,
+                taxRate: document.getElementById('taxRate').value,
                     workStartDate: document.getElementById('workStartDate').value,
                     calcMonth: document.getElementById('calcMonth').value,
                     calcYear: document.getElementById('calcYear').value,
